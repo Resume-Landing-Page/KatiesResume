@@ -1,0 +1,283 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Sudoku | App</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --paper: #fbf5ee;
+            --ink: #342720;
+            --clay: #99523e;
+            --line: #dac6ba;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--paper);
+            color: var(--ink);
+            font: 1rem/1.5 system-ui, sans-serif;
+        }
+
+        main {
+            width: min(100% - 2rem, 30rem);
+            margin: 2rem auto;
+        }
+
+        a { color: var(--clay); }
+
+        h1 {
+            margin: 1rem 0 0;
+            font: 3rem/1.1 Georgia, serif;
+        }
+
+        p { margin: 0.65rem 0 1.25rem; }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border: 2px solid var(--ink);
+        }
+
+        button {
+            font: inherit;
+            cursor: pointer;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            padding: 0;
+            border: 0;
+            border-right: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+            background: #fffdfa;
+            color: var(--clay);
+            font-size: clamp(1.5rem, 7vw, 2.4rem);
+        }
+
+        .cell:nth-child(4n + 2) { border-right: 2px solid var(--ink); }
+        .cell:nth-child(4n) { border-right: 0; }
+        .cell:nth-child(n + 5):nth-child(-n + 8) { border-bottom: 2px solid var(--ink); }
+        .cell:nth-child(n + 13) { border-bottom: 0; }
+
+        .cell:disabled {
+            opacity: 1;
+            cursor: default;
+            background: #eee1d6;
+            color: var(--ink);
+            font-weight: 700;
+        }
+
+        .cell[aria-pressed="true"] {
+            background: #f3d7ca;
+            box-shadow: inset 0 0 0 3px var(--clay);
+        }
+
+        .cell[aria-invalid="true"] {
+            background: #f4c5be;
+            color: #742b22;
+            text-decoration: underline;
+        }
+
+        :focus-visible {
+            outline: 3px solid #643627;
+            outline-offset: -3px;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+        }
+
+        .controls button {
+            min-height: 3rem;
+            border: 0;
+            border-radius: 0.35rem;
+            background: var(--clay);
+            color: #fff;
+            font-size: 1.25rem;
+        }
+
+        .controls button:hover { background: #804331; }
+        .controls button:focus-visible { outline-color: #fff; }
+
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.75rem;
+        }
+
+        .actions button {
+            padding: 0.45rem 0.85rem;
+            border: 1px solid var(--clay);
+            border-radius: 0.35rem;
+            background: transparent;
+            color: var(--clay);
+        }
+
+        #status { min-height: 1.5em; }
+    </style>
+</head>
+<body>
+    <main>
+        <a href="index.html">Back to home</a>
+        <h1>Mini Sudoku</h1>
+        <p>Use 1–4 once in each row, column, and 2×2 box.</p>
+
+        <div class="board" id="board" role="group" aria-label="4 by 4 Sudoku board"></div>
+        <p id="prompt">Select an empty square, then pick a number from 1 to 4.</p>
+        <div class="controls" role="group" aria-label="Pick a number" aria-describedby="prompt">
+            <button type="button" data-number="1">1</button>
+            <button type="button" data-number="2">2</button>
+            <button type="button" data-number="3">3</button>
+            <button type="button" data-number="4">4</button>
+        </div>
+        <div class="actions">
+            <button type="button" id="erase">Erase</button>
+            <button type="button" id="new-puzzle">New puzzle</button>
+        </div>
+        <p id="status" role="status"></p>
+    </main>
+
+    <script>
+        const startingClues = [
+            1, 0, 0, 4,
+            0, 4, 1, 0,
+            2, 0, 4, 0,
+            0, 3, 0, 1
+        ];
+        const board = document.querySelector("#board");
+        const status = document.querySelector("#status");
+        let clues = [...startingClues];
+        let values = [...clues];
+        let selected = clues.indexOf(0);
+
+        const cells = clues.map((_, index) => {
+            const cell = document.createElement("button");
+            cell.type = "button";
+            cell.className = "cell";
+            cell.addEventListener("click", () => {
+                selected = index;
+                render();
+            });
+            board.append(cell);
+            return cell;
+        });
+
+        function sharesGroup(first, second) {
+            const firstRow = Math.floor(first / 4);
+            const secondRow = Math.floor(second / 4);
+            const firstColumn = first % 4;
+            const secondColumn = second % 4;
+
+            return firstRow === secondRow || firstColumn === secondColumn ||
+                (Math.floor(firstRow / 2) === Math.floor(secondRow / 2) &&
+                    Math.floor(firstColumn / 2) === Math.floor(secondColumn / 2));
+        }
+
+        function render() {
+            const conflicts = values.map((value, index) => value !== 0 &&
+                values.some((other, otherIndex) =>
+                    otherIndex !== index && other === value && sharesGroup(index, otherIndex)
+                )
+            );
+            const hasConflict = conflicts.some(Boolean);
+
+            cells.forEach((cell, index) => {
+                const value = values[index];
+                const row = Math.floor(index / 4) + 1;
+                const column = index % 4 + 1;
+                cell.disabled = clues[index] !== 0;
+                cell.textContent = value || "";
+                cell.setAttribute("aria-label",
+                    `Row ${row}, column ${column}: ${value || "empty"}${clues[index] ? ", given" : ""}`);
+                if (!clues[index]) {
+                    cell.setAttribute("aria-pressed", index === selected);
+                    cell.setAttribute("aria-invalid", conflicts[index]);
+                } else {
+                    cell.removeAttribute("aria-pressed");
+                    cell.removeAttribute("aria-invalid");
+                }
+            });
+
+            if (hasConflict) {
+                status.textContent = "A number repeats in a row, column, or box.";
+            } else if (values.every(Boolean)) {
+                status.textContent = "Puzzle solved!";
+            } else {
+                status.textContent = "";
+            }
+        }
+
+        function enterNumber(number) {
+            values[selected] = number;
+            render();
+        }
+
+        document.querySelectorAll("[data-number]").forEach((button) => {
+            button.addEventListener("click", () => enterNumber(Number(button.dataset.number)));
+        });
+
+        board.addEventListener("keydown", (event) => {
+            if (/^[1-4]$/.test(event.key)) {
+                event.preventDefault();
+                enterNumber(Number(event.key));
+            } else if (event.key === "Backspace" || event.key === "Delete") {
+                event.preventDefault();
+                enterNumber(0);
+            }
+        });
+
+        board.addEventListener("focusin", (event) => {
+            const index = cells.indexOf(event.target);
+            if (index !== -1 && !clues[index]) {
+                selected = index;
+                render();
+            }
+        });
+
+        document.querySelector("#erase").addEventListener("click", () => enterNumber(0));
+        function shuffled(items) {
+            const result = [...items];
+            for (let index = result.length - 1; index > 0; index--) {
+                const other = Math.floor(Math.random() * (index + 1));
+                [result[index], result[other]] = [result[other], result[index]];
+            }
+            return result;
+        }
+
+        function shuffledGroups() {
+            return shuffled([0, 2]).flatMap((start) => shuffled([start, start + 1]));
+        }
+
+        function generateClues() {
+            // Rearrange whole bands and stacks, and swap within them, to preserve the puzzle's logic.
+            const rows = shuffledGroups();
+            const columns = shuffledGroups();
+            const digits = [0, ...shuffled([1, 2, 3, 4])];
+            const next = rows.flatMap((row) => columns.map((column) =>
+                digits[startingClues[row * 4 + column]]
+            ));
+
+            return next.every((value, index) => value === clues[index])
+                ? next.map((value) => value === 0 ? 0 : value % 4 + 1)
+                : next;
+        }
+
+        document.querySelector("#new-puzzle").addEventListener("click", () => {
+            clues = generateClues();
+            values = [...clues];
+            selected = clues.indexOf(0);
+            render();
+            cells[selected].focus();
+            status.textContent = "New puzzle ready.";
+        });
+
+        render();
+    </script>
+</body>
+</html>

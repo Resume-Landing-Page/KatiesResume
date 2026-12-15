@@ -1,0 +1,75 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Desserts</title>
+        <link rel="stylesheet" href="css/scratch.css" />
+    </head>
+    <body>
+        <main>
+            <div class="page-title">
+                <h1 id="top">Desserts</h1>
+            </div>
+
+            <div class="favorites">
+                <h2>My Favorites</h2>
+                <p>Desserts. We all love them, and eat way more of them than we should. Here are my top 5 favorites!</p>
+                <ol>
+                    <li>Pazooki's
+                        <ul>
+                            <li>A giant deep dish skillet cookie topped with ice cream.</li>
+                            <li>Sometimes with very delicious mousse as well!</li>
+                        </ul>
+                    </li>
+                    <li>Ice cream</li>
+                    <li>Brownies</li>
+                    <li>Cake</li>
+                    <li>Pie</li>
+                </ol>
+            </div>
+
+            <div class="winner">
+                <h3>The First-Place Winner, of course</h3>
+                <img src="assets/img/skillet-cookie.png" width="350" alt="Pazooki skillet cookie with ice cream on top!!" />
+                <p><a href="https://youtu.be/wKwZD4Ytb9A?si=izfmX36LXnzyIXBl">Video Recipe for the best Pazooki</a></p>
+            </div>
+
+            <div class="tableau">
+                <div class="dashboard-frame">
+                  <div class="tableauPlaceholder" id="viz1797304522095">
+                    <object class="tableauViz" style="display:none; width:1400px; height:1027px" aria-label="Interactive Tableau dashboard">
+                        <param name="host_url" value="https%3A%2F%2Fpublic.tableau.com%2F" />
+                        <param name="embed_code_version" value="3" />
+                        <param name="path" value="shared/XTSHYWYW4" />
+                        <param name="toolbar" value="yes" />
+                        <param name="static_image" value="https://public.tableau.com/static/images/XT/XTSHYWYW4/1.png" />
+                        <param name="animate_transition" value="yes" />
+                        <param name="display_static_image" value="yes" />
+                        <param name="display_spinner" value="yes" />
+                        <param name="display_overlay" value="yes" />
+                        <param name="display_count" value="yes" />
+                        <param name="language" value="en-US" />
+                    </object>
+                  </div>
+                </div>
+                <script>
+                    const frame = document.querySelector('.dashboard-frame');
+                    const dashboard = frame.querySelector('.tableauPlaceholder');
+                    function fitDashboard() {
+                        dashboard.style.transform = 'scale(' + frame.clientWidth / 1400 + ')';
+                    }
+                    fitDashboard();
+                    new ResizeObserver(fitDashboard).observe(frame);
+                </script>
+                <script src="https://public.tableau.com/javascripts/api/viz_v1.js"></script>
+            </div>
+
+            <div class="page-links">
+                <a href="#top">Back to Top</a>
+                <p><a href="index.html">Résumé</a> | <a href="app.html">App</a></p>
+            </div>
+
+        </main>
+    </body>
+</html>
