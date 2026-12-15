@@ -1,0 +1,71 @@
+body {
+    background-color: whitesmoke;
+    color: #48332b;
+    font-family: Georgia, serif;
+    max-width: 1400px;
+    margin: 2rem auto;
+    padding: 0 1rem;
+}
+
+main > div:not(.tableau) {
+    max-width: 42rem;
+    margin-inline: auto;
+}
+
+p, a, ol > li::marker {
+    color: #923950;
+}
+
+.page-title {
+    position: static;
+    font-family: Georgia, serif;
+    color: #923950;
+    text-align: center;
+}
+
+.favorites {
+    position: static;
+    text-align: left;
+    font-family: Georgia, serif;
+    color: #48332b;
+    margin: 2rem 0;
+}
+
+.winner {
+    position: static;
+    font-family: Georgia, serif;
+    color: #48332b;
+    text-align: center;
+}
+
+.page-links {
+    position: static;
+    font-family: Georgia, serif;
+    color: #923950;
+    text-align: center;
+}
+
+.winner img {
+    max-width: 100%;
+}
+
+.tableau {
+    margin: 2rem auto 1.5rem;
+    text-align: center;
+}
+
+.tableau p {
+    margin: 0.75rem 0 0;
+}
+
+.dashboard-frame {
+    aspect-ratio: 1400 / 1027;
+    overflow: hidden;
+}
+
+.tableauPlaceholder {
+    position: relative;
+    width: 1400px;
+    height: 1027px;
+    transform-origin: top left;
+}
